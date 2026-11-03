@@ -23,7 +23,10 @@ router.post('/register', async (req, res) => {
   } = req.body;
 
   const normalizedMode = ['client', 'worker'].includes(mode) ? mode : 'client';
-  const cityValue = 'Ribeirão Pires';
+  const cityValue = (city && String(city).trim()) || 'Ribeirão Pires';
+  const normalizedLat = lat === null || lat === undefined || lat === '' ? null : Number(lat);
+  const normalizedLng = lng === null || lng === undefined || lng === '' ? null : Number(lng);
+  const normalizedNeighborhood = neighborhood === null || neighborhood === undefined || neighborhood === '' ? null : String(neighborhood).trim();
 
   if (!name || !email || !password)
     return res.status(400).json({ error: 'name, email e password são obrigatórios' });
@@ -32,8 +35,8 @@ router.post('/register', async (req, res) => {
     const password_hash = await bcrypt.hash(password, 10);
 
     const { rows } = await query(
-      `INSERT INTO users (name, email, password_hash, mode, phone, bio, city)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO users (name, email, password_hash, mode, phone, bio, city, lat, lng, neighborhood)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING id, name, email, mode, points, created_at`,
       [
         name.trim(),
@@ -43,6 +46,9 @@ router.post('/register', async (req, res) => {
         phone?.toString().trim() || null,
         bio?.toString().trim() || null,
         cityValue,
+        normalizedLat,
+        normalizedLng,
+        normalizedNeighborhood,
       ]
     );
 
@@ -73,7 +79,7 @@ router.post('/login', async (req, res) => {
 
   try {
     const { rows } = await query(
-      `SELECT id, name, email, password_hash, mode, points
+      `SELECT id, name, email, password_hash, mode, points, city, lat, lng, neighborhood
        FROM users WHERE email = $1 AND is_active = TRUE`,
       [email.toLowerCase().trim()]
     );
@@ -94,7 +100,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', authMiddleware, async (req, res) => {
   try {
     const { rows } = await query(
-      `SELECT id, name, email, mode, points, avatar_url, phone, bio, city, lat, lng, created_at
+      `SELECT id, name, email, mode, points, avatar_url, phone, bio, city, lat, lng, neighborhood, created_at
        FROM users WHERE id = $1`,
       [req.user.id]
     );

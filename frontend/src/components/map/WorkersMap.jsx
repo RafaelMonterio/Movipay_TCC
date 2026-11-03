@@ -90,10 +90,10 @@ export default function WorkersMap({ workers = [], center = [-23.7060, -46.3690]
       instanceRef.current = map;
       L.control.zoom({ position: 'topright' }).addTo(map);
 
-      // Mapa mais clean
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      // Mapa gratuito sem chave de API, preservando os pontos cadastrados do usuário/worker
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        attribution: '&copy; OpenStreetMap contributors',
       }).addTo(map);
 
       // Pin da localização atual (centro)

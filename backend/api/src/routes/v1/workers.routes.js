@@ -12,6 +12,12 @@ const RIBEIRAO_PIRES_COORDS = {
 
 function normalizeWorkerLocation(worker) {
   if (!worker) return worker;
+
+  const hasRegistrationCoordinates = worker.lat !== null && worker.lat !== undefined && worker.lng !== null && worker.lng !== undefined;
+  if (hasRegistrationCoordinates) {
+    return worker;
+  }
+
   const fallback = RIBEIRAO_PIRES_COORDS[worker.email];
   if (fallback) {
     return { ...worker, lat: fallback[0], lng: fallback[1] };
@@ -51,7 +57,7 @@ router.get('/', async (req, res) => {
     // Calcula distância se lat/lng fornecidos
     let workers = normalizedRows;
     if (lat && lng) {
-      workers = rows.map(w => ({
+      workers = normalizedRows.map(w => ({
         ...w,
         distance_km: w.lat && w.lng
           ? Math.round(Math.sqrt(Math.pow((w.lat - lat) * 111, 2) + Math.pow((w.lng - lng) * 111 * Math.cos(lat * Math.PI / 180), 2)) * 10) / 10

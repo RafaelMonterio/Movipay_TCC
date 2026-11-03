@@ -244,12 +244,52 @@ function AnimatedCounter({ target, suffix = '', decimal = false }) {
 /* ─── MAPA REPOSICIONADO À ESQUERDA COM DESIGN ORGÂNICO FUTURISTA ─────── */
 function OrganicMap({ themeColors, selectedCategory, onSelectCategory, searchQuery, setSearchQuery, onSearchSubmit }) {
   const router = useRouter();
+  const { user } = useAuth();
   const [selectedWorker, setSelectedWorker] = useState(null);
+  const [workersFromApi, setWorkersFromApi] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    api.get('/workers')
+      .then(({ data }) => {
+        if (!isMounted) return;
+
+        const list = (data.workers || []).map(worker => ({
+          ...worker,
+          profileId: worker.profileId || worker.id,
+          photo: worker.avatar_url || worker.photo || '/img/cabeleireiro.jpg',
+          category: worker.category || worker.services?.[0]?.category || 'geral',
+          service: worker.service || worker.services?.[0]?.title || 'Serviço',
+          neighborhood: worker.neighborhood || 'Ribeirão Pires',
+          lat: worker.lat ?? null,
+          lng: worker.lng ?? null,
+        }));
+
+        setWorkersFromApi(list);
+      })
+      .catch((error) => {
+        console.error('Erro ao carregar trabalhadores no mapa:', error);
+        if (isMounted) setWorkersFromApi(CLIENT_MAP_WORKERS);
+      });
+
+    return () => { isMounted = false; };
+  }, []);
+
+  const availableWorkers = useMemo(() => {
+    if (workersFromApi.length > 0) return workersFromApi;
+    return CLIENT_MAP_WORKERS;
+  }, [workersFromApi]);
 
   const filteredWorkers = useMemo(() => {
-    if (!selectedCategory || selectedCategory === 'todos') return CLIENT_MAP_WORKERS;
-    return CLIENT_MAP_WORKERS.filter(w => w.category === selectedCategory);
-  }, [selectedCategory]);
+    if (!selectedCategory || selectedCategory === 'todos') return availableWorkers;
+    return availableWorkers.filter(w => w.category === selectedCategory);
+  }, [availableWorkers, selectedCategory]);
+
+  const mapCenter =
+    user && Number.isFinite(Number(user.lat)) && Number.isFinite(Number(user.lng))
+      ? [Number(user.lat), Number(user.lng)]
+      : [-23.7058, -46.3685];
 
   const onlineCount = filteredWorkers.filter(w => w.is_available).length;
 
@@ -388,7 +428,7 @@ function OrganicMap({ themeColors, selectedCategory, onSelectCategory, searchQue
           {/* Componente do Mapa Leaflet */}
           <WorkersMap
             workers={filteredWorkers}
-            center={[-23.7058, -46.3685]}
+            center={mapCenter}
             onSelectWorker={setSelectedWorker}
             selectedWorkerId={selectedWorker?.id}
             height="100%"
