@@ -41,6 +41,11 @@ function greet() {
   return 'Boa noite';
 }
 
+function getOrderPrice(order) {
+  const price = Number(order.price);
+  return Number.isFinite(price) ? price : 0;
+}
+
 export default function WorkerHomePage() {
   const { user } = useAuth();
   const { darkMode, toggleDarkMode } = useTheme();
@@ -73,7 +78,7 @@ export default function WorkerHomePage() {
       const n = new Date();
       return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
     })
-    .reduce((s, o) => s + parseFloat(o.price), 0);
+    .reduce((sum, order) => sum + getOrderPrice(order), 0);
 
   const stats = [
     { icon: 'clock', label: 'Aguardando', value: pending.length, color: '#FFB347' },
@@ -90,7 +95,7 @@ export default function WorkerHomePage() {
         <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
           <div>
             <h1 style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: '1.9rem', letterSpacing: '-0.02em', color: theme.text }}>
-              {greet()}, {user?.name?.split(' ')[0]} <span style={{ fontStyle: 'italic', color: '#FF7A00' }}>🔧</span>
+              {greet()}, {user?.name?.split(' ')[0]} <span style={{ fontStyle: 'italic', color: '#FF7A00' }}></span>
             </h1>
             <p style={{ color: theme.textMuted, fontSize: '0.85rem', marginTop: 4 }}>Painel do prestador de serviço</p>
           </div>
@@ -126,7 +131,7 @@ export default function WorkerHomePage() {
                 const value = completed.filter(o => {
                   const od = new Date(o.completed_at || o.created_at);
                   return od.getMonth() === d.getMonth() && od.getFullYear() === d.getFullYear();
-                }).reduce((s, o) => s + parseFloat(o.price), 0);
+                }).reduce((sum, order) => sum + getOrderPrice(order), 0);
                 buckets.push({ label, value });
               }
             } else if (period === 'week') {
@@ -139,7 +144,7 @@ export default function WorkerHomePage() {
                   const od = new Date(o.completed_at || o.created_at);
                   const diff = Math.floor((now - od) / (1000 * 60 * 60 * 24));
                   return diff >= i * 7 && diff < (i + 1) * 7;
-                }).reduce((s, o) => s + parseFloat(o.price), 0);
+                }).reduce((sum, order) => sum + getOrderPrice(order), 0);
                 buckets.push({ label: weekLabel, value });
               }
             } else {
@@ -149,7 +154,7 @@ export default function WorkerHomePage() {
                 const value = completed.filter(o => {
                   const od = new Date(o.completed_at || o.created_at);
                   return od.getFullYear() === y;
-                }).reduce((s, o) => s + parseFloat(o.price), 0);
+                }).reduce((sum, order) => sum + getOrderPrice(order), 0);
                 buckets.push({ label: String(y), value });
               }
             }
