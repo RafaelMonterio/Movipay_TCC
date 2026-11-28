@@ -50,7 +50,13 @@ function Icon({ name, size = 20, color = 'currentColor', strokeWidth = 1.8, styl
 export default function LoginPage() {
   const { login } = useAuth();
   const reduceMotion = useReducedMotion();
+  const [motionReady, setMotionReady] = useState(false);
   const shakeControls = useAnimationControls();
+  const motionDisabled = motionReady && reduceMotion;
+
+  useEffect(() => {
+    setMotionReady(true);
+  }, []);
 
   function shake() {
     if (!reduceMotion) void shakeControls.start({ x: [0, -12, 11, -8, 6, -3, 0], transition: { duration: .5 } });
@@ -387,16 +393,16 @@ export default function LoginPage() {
           <div className="aurora" style={{ top: '-12%', left: '-6%', width: 460, height: 460, background: theme.glowOrange }} />
           <div className="aurora" style={{ bottom: '-14%', right: '-4%', width: 520, height: 520, background: theme.glowGreen, animationDelay: '-5s' }} />
           <div className="aurora" style={{ top: '40%', left: '45%', width: 320, height: 320, background: theme.glowOrange, animationDelay: '-9s', opacity: 0.6 }} />
-          {!reduceMotion && particles.map(p => (
+          {motionReady && !reduceMotion && particles.map(p => (
             <span key={p.id} className="particle" style={{
               left: `${p.left}%`, width: p.size, height: p.size, background: p.color,
               animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, opacity: 0.7,
             }} />
           ))}
         </div>
-        {!reduceMotion && <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: spotlight }} />}
+        {motionReady && !reduceMotion && <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: spotlight }} />}
 
-        {!reduceMotion && <FallingLeaves />}
+        {motionReady && !reduceMotion && <FallingLeaves />}
       </div>
 
       {/* ── Navbar ── */}
@@ -575,7 +581,7 @@ export default function LoginPage() {
                     whileTap={{ scale: 0.97 }} type="submit" disabled={form.submitting} className="btn-primary"
                     initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.72 }}>
                     {form.submitting && (
-                      <motion.span animate={reduceMotion ? undefined : { rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                      <motion.span animate={motionDisabled ? undefined : { rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
                         style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.4)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block' }} />
                     )}
                     {form.submitting ? 'Entrando...' : 'Entrar'}
@@ -623,7 +629,7 @@ export default function LoginPage() {
         </motion.section>
 
         <div className="login-logo-side" onPointerMove={moveLogo} onPointerLeave={resetLogo}>
-          <motion.div className="login-logo-motion" style={reduceMotion ? undefined : { x: logoX, y: logoY }}>
+          <motion.div className="login-logo-motion" style={motionDisabled ? undefined : { x: logoX, y: logoY }}>
             <img src="/img/logo.png" alt="Logo MoviPay" className="login-logo" fetchPriority="high" />
           </motion.div>
         </div>

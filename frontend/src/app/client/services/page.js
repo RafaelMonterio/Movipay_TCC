@@ -1001,6 +1001,7 @@ function CategoryCard({ card, group, onClick, index }) {
     'from-indigo-500 via-blue-500 to-cyan-500': ['#6366F1', '#3B82F6', '#06B6D4'],
   };
   const [c1, c2, c3] = accentColors[card.accent] || ['#FF7A00', '#FF9A33', '#FFB347'];
+  const accentRgb = [1, 3, 5].map(offset => Number.parseInt(c1.slice(offset, offset + 2), 16)).join(', ');
 
   return (
     <motion.button
@@ -1008,7 +1009,7 @@ function CategoryCard({ card, group, onClick, index }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, type: 'spring', stiffness: 200, damping: 20 }}
-      whileHover={{ y: -8, scale: 1.03, boxShadow: `0 16px 40px ${c1}66` }}
+      whileHover={{ y: -8, scale: 1.03, boxShadow: `0 16px 40px rgba(${accentRgb}, 0.4)` }}
       whileTap={{ scale: 0.97 }}
       style={{
         position: 'relative',
@@ -1020,7 +1021,7 @@ function CategoryCard({ card, group, onClick, index }) {
         textAlign: 'left',
         color: '#fff',
         cursor: 'pointer',
-        boxShadow: `0 8px 32px ${c1}44`,
+        boxShadow: `0 8px 32px rgba(${accentRgb}, 0.27)`,
         transition: 'box-shadow 0.25s',
         display: 'block',
         width: '100%',

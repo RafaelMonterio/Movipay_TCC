@@ -505,7 +505,9 @@ export default function RegisterPage() {
   const toast = useToast();
   const { darkMode, toggleDarkMode } = useTheme();
   const reduceMotion = useReducedMotion();
+  const [motionReady, setMotionReady] = useState(false);
   const shakeControls = useAnimationControls();
+  const motionDisabled = motionReady && reduceMotion;
 
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -517,6 +519,10 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState(false);
   const [particles, setParticles] = useState([]);
   const inputRefs = useRef({});
+
+  useEffect(() => {
+    setMotionReady(true);
+  }, []);
 
   function shake() {
     if (!reduceMotion) void shakeControls.start({ x: [0, -12, 11, -8, 6, -3, 0], transition: { duration: 0.5 } });
@@ -611,7 +617,9 @@ export default function RegisterPage() {
       if (document.activeElement !== input) {
         input.focus();
         const len = input.value?.length || 0;
-        input.setSelectionRange?.(len, len);
+        if (['text', 'search', 'tel', 'url', 'password'].includes(input.type)) {
+          input.setSelectionRange(len, len);
+        }
       }
     });
   }
@@ -858,11 +866,11 @@ export default function RegisterPage() {
         <div className="aurora" style={{ top: '-12%', left: '-6%', width: 460, height: 460, background: theme.glowOrange }} />
         <div className="aurora" style={{ bottom: '-14%', right: '-4%', width: 520, height: 520, background: theme.glowGreen, animationDelay: '-5s' }} />
         <div className="aurora" style={{ top: '40%', left: '45%', width: 320, height: 320, background: theme.glowOrange, animationDelay: '-9s', opacity: 0.6 }} />
-        {!reduceMotion && particles.map(p => (
+        {motionReady && !reduceMotion && particles.map(p => (
           <span key={p.id} className="particle" style={{ left: `${p.left}%`, width: p.size, height: p.size, background: p.color, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, opacity: 0.7 }} />
         ))}
-        {!reduceMotion && <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: spotlight }} />}
-        {!reduceMotion && <FallingLeaves />}
+        {motionReady && !reduceMotion && <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: spotlight }} />}
+        {motionReady && !reduceMotion && <FallingLeaves />}
       </div>
 
       {/* ── Navbar ── */}
@@ -893,7 +901,7 @@ export default function RegisterPage() {
 
         {/* ── LADO ESQUERDO: palco que muda por etapa ── */}
         <aside className="reg-aside" aria-hidden="true" onPointerMove={moveStage} onPointerLeave={resetStage}>
-          <motion.div style={reduceMotion ? undefined : { x: px, y: py }} className="stage">
+          <motion.div style={motionDisabled ? undefined : { x: px, y: py }} className="stage">
             {/* órbitas */}
             <div style={{ position: 'absolute', left: '50%', top: '50%', width: 270, height: 270, marginLeft: -135, marginTop: -135, borderRadius: '50%', border: `1.5px dashed ${theme.glassBorder}`, animation: 'spin 24s linear infinite', zIndex: 1 }}>
               <span style={{ position: 'absolute', top: -7, left: '50%', width: 14, height: 14, marginLeft: -7, borderRadius: '50%', background: accent, boxShadow: `0 0 18px ${accent}`, transition: 'background .4s, box-shadow .4s' }} />
@@ -916,7 +924,7 @@ export default function RegisterPage() {
                 {panel.chips.map((c, i) => (
                   <motion.div key={c.t} className="glass-chip" style={chipPos[i]}
                     initial={{ opacity: 0, scale: 0.7, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: reduceMotion ? 0 : [0, i % 2 ? 10 : -10, 0] }}
+                    animate={{ opacity: 1, scale: 1, y: motionDisabled ? 0 : [0, i % 2 ? 10 : -10, 0] }}
                     exit={{ opacity: 0, scale: 0.7 }}
                     transition={{ opacity: { duration: 0.35, delay: i * 0.1 }, scale: { type: 'spring', stiffness: 200, damping: 14, delay: i * 0.1 }, y: { duration: 5 + i, repeat: Infinity, ease: 'easeInOut' } }}>
                     <span style={{ width: 32, height: 32, borderRadius: 10, background: `rgba(${accentRgb},.16)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1024,7 +1032,7 @@ export default function RegisterPage() {
                         ) : (
                           <motion.button type="button" className="btn-primary" whileTap={{ scale: 0.97 }} onClick={handleSubmit} disabled={loading}>
                             {loading ? (
-                              <motion.span animate={reduceMotion ? undefined : { rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} style={{ display: 'flex' }}>
+                              <motion.span animate={motionDisabled ? undefined : { rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} style={{ display: 'flex' }}>
                                 <Icon name="leaf" size={15} color="#fff" />
                               </motion.span>
                             ) : <Icon name="sparkle" size={15} color="#fff" />}
